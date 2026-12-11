@@ -82,6 +82,18 @@ Antigravity's built-in `image-generator` (`gemini-nano-banana-3`) outputs **1 fi
 - Enforce pixel-locked alignment: `Preserve exact original framing, perspective, lighting, brushwork, and exact pixel coordinates—do not crop, zoom, pan, add borders, or shift any element.`
 - **Quota / Capacity Handling (Fail-Fast)**: If any subagent returns `HTTP 429 RESOURCE_EXHAUSTED` or `HTTP 503 UNAVAILABLE`, **immediately stop launching remaining batches** and do **not** retry in a loop. Save whatever layers succeeded into `layers/`, report the exact quota status clearly, and point the user to `<task_dir>/prompts.md` and `<task_dir>/layers/` so they can split remaining layers on the web and drop them into `layers/` to resume seamlessly.
 
+### Step 3 (alternative) — Claude Code / Codex / any agent without Antigravity (API mode)
+If `image-generator` is not available (Claude Code, Codex, Cursor, plain terminal), split the layers through the Gemini API directly. Requires `GEMINI_API_KEY` in the environment.
+
+```bash
+python "<SKILL_DIR>/scripts/split_layers_api.py" --task-dir "<task_dir>" --aspect-ratio "<aspect_ratio>"
+```
+
+- Reads `<task_dir>/prompts.json`, so Step 2 is still mandatory. The first layer is treated as the opaque plate (L1); the rest get the transparent-alpha rule appended if missing.
+- Calls `gemini-nano-banana-3` in batches of at most 3 and writes `layers/L1.png .. LN.png`, resized to `original_clean.png` size (the API may return a slightly different resolution).
+- On HTTP 429/503 it stops; re-run only the missing layers with `--only L4 L5`.
+- Then continue with Step 4 as usual.
+
 ### Step 4 — Collect, Verify Alpha Channels & Visual QA
 Once all layers are available, copy them into `<task_dir>/layers/` (`L1.png`, `L2.png`, ...) and run [verify_layers.py](./scripts/verify_layers.py):
 

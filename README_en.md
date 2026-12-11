@@ -1,6 +1,8 @@
 # banana3-25d-parallax
 
-[简体中文](README.md) | **English**
+[简体中文](README.md) | **English** | [한국어](README_ko.md)
+
+> **Fork note:** this fork adds `scripts/split_layers_api.py` so the skill also runs in Claude Code / Codex without Antigravity (Gemini API, `GEMINI_API_KEY`). See SKILL.md "Step 3 (alternative)". Original: [maobao-ai/banana3-25d-parallax](https://github.com/maobao-ai/banana3-25d-parallax).
 
 > **Turn ONE flat image into a 60fps 2.5D parallax reel using Nano Banana 3 native RGBA layer decomposition — real 3D depth, zero AI morphing.**
 
